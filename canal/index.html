@@ -85,9 +85,9 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
   <section id="conta" hidden>
     <div class="topo-conta"><span id="quem"></span><button class="mini" id="sair" type="button">Sair</button></div>
 
-    <div class="cartao">
-      <h2 class="d">Novo canal</h2>
-      <p class="peq-cinza">Um canal para cada lugar ou evento que transmite (ex.: Igreja Central).</p>
+    <div class="cartao" id="cartao-criar" hidden>
+      <h2 class="d">Seu canal</h2>
+      <p class="peq-cinza">Cada conta tem um canal: o lugar que transmite (ex.: Igreja Central).</p>
       <form id="form-criar">
         <label class="rot" for="nome">Nome do canal</label>
         <input id="nome" type="text" maxlength="60" required>
@@ -316,7 +316,9 @@ function desenhar() {
   const area = $("#canais");
   area.replaceChildren();
   const meus = canais.filter((c) => c.dono);
-  if (!meus.length) { aviso("Você ainda não tem nenhum canal. Crie o primeiro acima."); return; }
+  // um canal por conta: o formulário só aparece para quem ainda não tem
+  $("#cartao-criar").hidden = meus.length > 0;
+  if (!meus.length) { aviso("Você ainda não tem canal. Crie o seu acima."); return; }
   for (const c of meus) area.appendChild(cartaoCanal(c));
 }
 
@@ -390,7 +392,7 @@ $("#form-criar").addEventListener("submit", async (ev) => {
   await acao($("#botao-criar"), async () => { await rpc("criar_canal", { p_nome: nome.slice(0, 60) }); $("#nome").value = ""; await recarregar(); });
 });
 
-$("#sair").addEventListener("click", () => { esquecerSessao(); canais = []; $("#canais").replaceChildren(); aviso(""); trocarModo("entrar"); mostrar("entrada"); });
+$("#sair").addEventListener("click", () => { esquecerSessao(); canais = []; $("#canais").replaceChildren(); $("#cartao-criar").hidden = true; aviso(""); trocarModo("entrar"); mostrar("entrada"); });
 
 // Volta de um link de e-mail (confirmação ou senha nova): os dados vêm depois do # no endereço.
 const volta = new URLSearchParams(location.hash.slice(1));
