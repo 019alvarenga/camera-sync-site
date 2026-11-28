@@ -327,8 +327,8 @@ async function recarregar() {
   desenhar();
   // sem teste nem assinatura em dia, o servidor recusa a transmissão: avisa aqui
   try {
-    const a = await rpc("status_acesso", {});
-    if (a && a.liberado === false) aviso("Seu período grátis terminou ou a assinatura venceu: o canal não aceita transmissão. Assine no app, entrando com esta mesma conta.", true);
+    const pode = await rpc("minha_transmissao", {});
+    if (pode === false) aviso("O canal ainda não aceita transmissão. Entre no app, no iPhone, com esta mesma conta: o teste grátis vale uma vez por iPhone. Se o teste já foi usado ou terminou, assine no app.", true);
   } catch (e) { /* o aviso é só informativo */ }
 }
 
