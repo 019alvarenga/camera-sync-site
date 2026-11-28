@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minha conta | Camera Sync</title>
-<meta name="description" content="Crie sua conta, crie o canal de áudio da transmissão e copie o servidor e a chave para o OBS.">
+<meta name="description" content="Crie sua conta, crie o canal de áudio da transmissão e copie o servidor e a chave para o seu programa de transmissão.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../img/icone.png">
@@ -46,7 +46,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
 <main>
 <header class="topo"><div class="w">
   <h1 class="d">Sua conta e seu canal.</h1>
-  <p class="lead">Crie o canal aqui, no computador, e cole o servidor e a chave no OBS. O iPhone só entra no canal, não precisa criar nada.</p>
+  <p class="lead">Crie o canal aqui, no computador, e cole o servidor e a chave no seu programa de transmissão (OBS, vMix, Wirecast ou outro). O iPhone só entra no canal, não precisa criar nada.</p>
 </div></header>
 
 <div class="w painel">
@@ -100,12 +100,12 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
 
     <h2 class="d" style="margin-top:44px">Como usar</h2>
     <ol class="passos">
-      <li>No OBS, abra <b>Configurações</b> e depois <b>Transmissão</b>. Em <b>Serviço</b>, escolha <b>Personalizado</b>.</li>
+      <li>No seu programa de transmissão, escolha um destino <b>RTMP personalizado</b>. No OBS: <b>Configurações</b>, <b>Transmissão</b>, <b>Serviço Personalizado</b>. No vMix: configurações de <b>Stream</b>, <b>Custom RTMP Server</b>.</li>
       <li>Cole o <b>Servidor</b> e a <b>Chave de transmissão</b> do canal. Use um vídeo pequeno (por exemplo 640×360) e áudio AAC de 320 kbps.</li>
       <li>Clique em <b>Iniciar transmissão</b>. No iPhone, abra <b>Ajustes</b> e depois <b>Áudio pela nuvem</b>: o canal aparece como “No ar”.</li>
       <li>Outras pessoas (outros fotógrafos) entram no canal com o <b>Código</b>, em <b>Ajustes</b>, <b>Áudio pela nuvem</b>, <b>Entrar num canal com código</b>.</li>
     </ol>
-    <p class="peq-cinza">A chave é secreta: quem tiver ela consegue transmitir para o canal. Se vazar, troque a chave e cole a nova no OBS. O áudio fica guardado por 24 horas. O OBS transmite para um destino só: quem já usa o OBS para outra transmissão precisa de uma segunda saída (por exemplo, o plugin Multiple RTMP Outputs).</p>
+    <p class="peq-cinza">A chave é secreta: quem tiver ela consegue transmitir para o canal. Se vazar, troque a chave e cole a nova no programa de transmissão. O áudio fica guardado por 24 horas. Quem já transmite para outro lugar precisa de um segundo destino no programa (no OBS, por exemplo, o plugin Multiple RTMP Outputs).</p>
   </section>
 
 </div>
@@ -276,8 +276,8 @@ async function acao(botao, trabalho) {
 function cartaoCanal(c) {
   const cartao = el("section", "cartao");
   cartao.appendChild(el("h2", "d", c.nome));
-  cartao.appendChild(campo("Servidor (OBS)", "rtmp://" + SERVIDOR + "/live", false));
-  cartao.appendChild(campo("Chave de transmissão (OBS)", c.chave || "", true));
+  cartao.appendChild(campo("Servidor (URL do RTMP)", "rtmp://" + SERVIDOR + "/live", false));
+  cartao.appendChild(campo("Chave de transmissão", c.chave || "", true));
   cartao.appendChild(campo("Código para outras pessoas entrarem no app", c.codigo || "", false));
   cartao.appendChild(campo("Endereço SRT (opcional, vai inteiro no campo Servidor, com a chave vazia)",
     "srt://" + SERVIDOR + ":8890?streamid=publish:live/" + (c.chave || ""), true));
@@ -290,15 +290,15 @@ function cartaoCanal(c) {
       await acao(b, async () => { await rpc("renomear_canal", { p_canal: c.id, p_nome: novo.trim().slice(0, 60) }); await recarregar(); });
     }],
     ["Trocar a chave", true, async (b) => {
-      if (!confirm("Trocar a chave? A chave antiga para de funcionar: é preciso colar a nova no OBS antes da próxima transmissão.")) return;
-      await acao(b, async () => { await rpc("trocar_chave_canal", { p_canal: c.id }); await recarregar(); aviso("Chave trocada. Cole a nova no OBS."); });
+      if (!confirm("Trocar a chave? A chave antiga para de funcionar: é preciso colar a nova no programa de transmissão antes da próxima transmissão.")) return;
+      await acao(b, async () => { await rpc("trocar_chave_canal", { p_canal: c.id }); await recarregar(); aviso("Chave trocada. Cole a nova no programa de transmissão."); });
     }],
     ["Trocar o código", true, async (b) => {
       if (!confirm("Trocar o código? Todas as pessoas que entraram com o código saem do canal e precisam do código novo para entrar de novo.")) return;
       await acao(b, async () => { await rpc("trocar_codigo_canal", { p_canal: c.id }); await recarregar(); aviso("Código trocado."); });
     }],
     ["Apagar o canal", true, async (b) => {
-      if (!confirm("Apagar o canal \"" + c.nome + "\"? Quem entrou com o código perde o acesso e o OBS para de conseguir transmitir para ele. Não dá para desfazer.")) return;
+      if (!confirm("Apagar o canal \"" + c.nome + "\"? Quem entrou com o código perde o acesso e o programa de transmissão não consegue mais enviar para ele. Não dá para desfazer.")) return;
       await acao(b, async () => { await rpc("apagar_canal", { p_canal: c.id }); await recarregar(); });
     }]
   ];

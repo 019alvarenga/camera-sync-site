@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manual | Camera Sync</title>
-<meta name="description" content="Como configurar o Camera Sync com o OBS: conta, canal, transmissão e gravação.">
+<meta name="description" content="Como configurar o Camera Sync com o seu programa de transmissão: conta, canal, transmissão e gravação.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../img/icone.png">
 <link rel="apple-touch-icon" href="../img/icone.png">
@@ -26,21 +26,25 @@
 <main>
 <header class="topo"><div class="w">
   <h1 class="d">Como configurar.</h1>
-  <p class="lead">O OBS envia o áudio da live para o servidor do Camera Sync, e o iPhone baixa de lá o trecho de cada vídeo. Os dois só precisam de internet.</p>
+  <p class="lead">O programa de transmissão (OBS, vMix, Wirecast e outros) envia o áudio da live para o servidor do Camera Sync, e o iPhone baixa de lá o trecho de cada vídeo. Os dois só precisam de internet.</p>
 </div></header>
 <div class="w corpo">
 <section class="sec"><h2 class="d">Passo 1. Crie a conta e o canal</h2><div class="t">
-<p>Em <a href="../canal/">Minha conta</a>, entre ou crie sua conta e crie o seu canal (um por conta). Copie o <b>Servidor</b> e a <b>Chave de transmissão</b>.</p></div></section><section class="sec"><h2 class="d">Passo 2. Configure o OBS</h2><div class="t">
+<p>Em <a href="../canal/">Minha conta</a>, entre ou crie sua conta e crie o seu canal (um por conta). Copie o <b>Servidor</b> e a <b>Chave de transmissão</b>.</p></div></section><section class="sec"><h2 class="d">Passo 2. Configure o programa de transmissão</h2><div class="t">
+<p>Serve qualquer programa ou aparelho que transmita por <b>RTMP</b> para um destino personalizado. Cole o <b>Servidor</b> (às vezes chamado de URL) e a <b>Chave de transmissão</b> (às vezes chamada de nome do stream).</p>
+<p><b>vMix:</b> abra as configurações de transmissão (a engrenagem ao lado de <b>Stream</b>), escolha <b>Custom RTMP Server</b>, preencha <b>URL</b> e <b>Stream Name or Key</b> e inicie o stream.</p>
+<p><b>Wirecast:</b> em <b>Output Settings</b>, escolha <b>RTMP Server</b> e preencha <b>Address</b> e <b>Stream</b>.</p>
+<h3>Exemplo no OBS</h3>
 <p>No OBS, abra <b>Configurações</b>.</p>
 <figure><img src="../img/obs-1-configuracoes.jpg" alt="Janela principal do OBS com o botão Configurações destacado" width="1372" height="800" loading="lazy"><figcaption>Abra as Configurações do OBS.</figcaption></figure>
 <p>Em <b>Transmissão</b>, no campo <b>Serviço</b>, escolha <b>Personalizado</b>. Cole o Servidor e a Chave. Deixe a autenticação desmarcada.</p>
 <p>Use um vídeo pequeno (por exemplo 640×360) e áudio AAC de 320 kbps. Depois clique em <b>Iniciar transmissão</b>.</p>
-<p class="aviso">O OBS transmite para um destino só. Quem já transmite para outro lugar precisa de uma segunda saída, por exemplo com o plugin Multiple RTMP Outputs.</p></div></section><section class="sec"><h2 class="d">Passo 3. Escolha o canal no iPhone</h2><div class="t">
+<p class="aviso">Quem já transmite para outro lugar precisa de um segundo destino no programa. No OBS, por exemplo, com o plugin Multiple RTMP Outputs.</p></div></section><section class="sec"><h2 class="d">Passo 3. Escolha o canal no iPhone</h2><div class="t">
 <p>Entre no app com a mesma conta. Na câmera, toque na cápsula de áudio e escolha o canal. Ela fica verde quando a transmissão está no ar.</p>
 <p>Outras pessoas entram com o código do canal, em <b>Ajustes</b>, <b>Áudio pela nuvem</b>, <b>Entrar num canal com código</b>.</p></div></section><section class="sec"><h2 class="d">Passo 4. Grave</h2><div class="t">
 <p>Grave como sempre, com o microfone do iPhone ligado, mesmo que baixo. Ao parar, deixe o app aberto: a cápsula fica amarela enquanto ele baixa o áudio e sincroniza.</p>
 <p>O áudio fica no servidor por 24 horas. Sincronize os vídeos dentro desse prazo.</p></div></section><section class="sec"><h2 class="d">Teste antes de transmitir</h2><div class="t">
-<p>Com o OBS no ar, grave um vídeo curto onde dê para ouvir o som da transmissão e espere a sincronia. Assim você confirma tudo antes de começar a live.</p></div></section>
+<p>Com a transmissão no ar, grave um vídeo curto onde dê para ouvir o som da transmissão e espere a sincronia. Assim você confirma tudo antes de começar a live.</p></div></section>
 </div>
 </main>
 <footer><div class="w">
