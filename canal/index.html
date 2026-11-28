@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canal de transmissão | Camera Sync</title>
+<meta name="description" content="Crie o canal de áudio da sua transmissão e copie o servidor e a chave para o OBS.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../img/icone.png">
+<link rel="apple-touch-icon" href="../img/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../apoio.css">
+<style>
+.painel{max-width:720px;padding-bottom:clamp(72px,10vw,140px)}
+.cartao{background:var(--grafite);border-radius:18px;padding:22px;margin-top:18px}
+.cartao h2{margin-bottom:4px}
+.rot{display:block;font-size:13px;color:var(--cinza);margin:16px 0 6px}
+input{width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--linha);background:#000;color:#fff;font:inherit}
+.linha{display:flex;gap:10px;align-items:center}
+.valor{flex:1;min-width:0;font:500 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#000;color:#fff;border:1px solid var(--linha);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere}
+.mini{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--linha);background:transparent;color:#fff;font:600 14px var(--fonte);cursor:pointer;white-space:nowrap}
+.mini:hover{border-color:#636366}
+.mini:disabled,button.btn:disabled{opacity:.5;cursor:default}
+.mini.perigo{color:#ff6961}
+button.btn{border:0;cursor:pointer;font-family:inherit}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.msg{margin-top:14px;font-size:15px;color:var(--cinza)}
+.msg.erro{color:#ff6961}
+.topo-conta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;color:var(--cinza);font-size:15px}
+.passos{margin-top:28px;color:#d1d1d6;padding-left:1.3em;display:grid;gap:8px}
+.passos code{font:500 .92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--grafite);padding:2px 7px;border-radius:6px}
+.peq-cinza{font-size:14px;color:var(--cinza);margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Páginas do site"><div class="w">
+  <a class="marca" href="../"><img src="../img/icone.png" alt="" width="26" height="26">Camera Sync</a>
+  <a class="l hide" href="../manual/">Manual</a>
+  <a class="l hide" href="../suporte/">Suporte</a>
+  <a class="l" href="../">Início</a>
+</div></nav>
+<main>
+<header class="topo"><div class="w">
+  <h1 class="d">Canal de transmissão.</h1>
+  <p class="lead">Crie o canal aqui, no computador, e cole o servidor e a chave no OBS. O iPhone só entra no canal, não precisa criar nada.</p>
+</div></header>
+
+<div class="w painel">
+
+  <section id="entrada" class="cartao" hidden>
+    <h2 class="d">Entre na sua conta</h2>
+    <p class="peq-cinza">É a mesma conta do app Camera Sync.</p>
+    <form id="form-entrada" autocomplete="on">
+      <label class="rot" for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label class="rot" for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <div class="acoes"><button class="btn" id="botao-entrar" type="submit">Entrar</button></div>
+      <p id="erro-entrada" class="msg erro" role="alert" hidden></p>
+    </form>
+    <p class="peq-cinza">Ainda não tem conta, ou esqueceu a senha? Faça isso no app Camera Sync (tela de entrada) e volte aqui.</p>
+  </section>
+
+  <section id="conta" hidden>
+    <div class="topo-conta"><span id="quem"></span><button class="mini" id="sair" type="button">Sair</button></div>
+
+    <div class="cartao">
+      <h2 class="d">Novo canal</h2>
+      <p class="peq-cinza">Um canal para cada lugar ou evento que transmite (ex.: Igreja Central).</p>
+      <form id="form-criar">
+        <label class="rot" for="nome">Nome do canal</label>
+        <input id="nome" type="text" maxlength="60" required>
+        <div class="acoes"><button class="btn" id="botao-criar" type="submit">Criar canal</button></div>
+      </form>
+    </div>
+
+    <p id="aviso" class="msg" role="status" hidden></p>
+    <div id="canais"></div>
+
+    <h2 class="d" style="margin-top:44px">Como usar</h2>
+    <ol class="passos">
+      <li>No OBS, abra <b>Configurações</b> e depois <b>Transmissão</b>. Em <b>Serviço</b>, escolha <b>Personalizado</b>.</li>
+      <li>Cole o <b>Servidor</b> e a <b>Chave de transmissão</b> do canal. Use um vídeo pequeno (por exemplo 640×360) e áudio AAC de 320 kbps.</li>
+      <li>Clique em <b>Iniciar transmissão</b>. No iPhone, abra <b>Ajustes</b> e depois <b>Áudio pela nuvem</b>: o canal aparece como “No ar”.</li>
+      <li>Outras pessoas (outros fotógrafos) entram no canal com o <b>Código</b>, em <b>Ajustes</b>, <b>Áudio pela nuvem</b>, <b>Entrar num canal com código</b>.</li>
+    </ol>
+    <p class="peq-cinza">A chave é secreta: quem tiver ela consegue transmitir para o canal. Se vazar, troque a chave e cole a nova no OBS. O áudio fica guardado por 48 horas. O OBS transmite para um destino só: quem já usa o OBS para outra transmissão precisa de uma segunda saída (por exemplo, o plugin Multiple RTMP Outputs).</p>
+  </section>
+
+</div>
+</main>
+<footer><div class="w">
+  <nav class="pe-links" aria-label="Páginas de apoio">
+    <a href="../manual/">Manual</a><a href="../suporte/">Suporte</a><a href="../privacidade/">Privacidade</a><a href="../termos/">Termos</a>
+  </nav>
+  <p class="peq">© 2026 Claquete Labs. 51.687.565 Rodrigo Fernandez Alvarenga, CNPJ 51.687.565/0001-20.</p>
+</div></footer>
+
+<script>
+"use strict";
+// Mesmos dados do app (Configuracao.swift). A chave "publishable" pode ficar na página: quem protege os dados são as regras do Supabase.
+const SUPABASE = "https://bcpjxtdxbqvftxlywtbw.supabase.co";
+const CHAVE_PUBLICA = "sb_publishable_C5FvO9h7lPwxnlYoBdmG6w_tXtwoiha";
+// Servidor do áudio pela nuvem (o mesmo de Configuracao.nuvemHost no app). TESTE: trocar pelo domínio definitivo quando houver.
+const SERVIDOR = "216-238-103-233.sslip.io";
+
+const $ = (s) => document.querySelector(s);
+let sessao = null;
+let canais = [];
+
+function lerSessao() { try { return JSON.parse(localStorage.getItem("cs.sessao") || "null"); } catch (e) { return null; } }
+function guardarSessao(j) {
+  sessao = { acesso: j.access_token, renovar: j.refresh_token, email: (j.user && j.user.email) || (sessao && sessao.email) || "" };
+  try { localStorage.setItem("cs.sessao", JSON.stringify(sessao)); } catch (e) {}
+}
+function esquecerSessao() { sessao = null; try { localStorage.removeItem("cs.sessao"); } catch (e) {} }
+
+function traduzir(j) {
+  const t = String((j && (j.msg || j.message || j.error_description || j.error)) || "");
+  if (/invalid login credentials/i.test(t)) return "E-mail ou senha incorretos.";
+  if (/email not confirmed/i.test(t)) return "Confirme o e-mail pelo link que enviamos e tente de novo.";
+  if (/rate limit|too many/i.test(t)) return "Muitas tentativas. Espere um pouco e tente de novo.";
+  return t || "Não foi possível completar. Tente de novo.";
+}
+
+async function autenticacao(caminho, corpo) {
+  let r;
+  try {
+    r = await fetch(SUPABASE + "/auth/v1" + caminho, {
+      method: "POST", headers: { "Content-Type": "application/json", apikey: CHAVE_PUBLICA }, body: JSON.stringify(corpo)
+    });
+  } catch (e) { throw new Error("Sem conexão. Tente de novo quando a internet voltar."); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(traduzir(j));
+  return j;
+}
+
+async function renovarSessao() {
+  try { guardarSessao(await autenticacao("/token?grant_type=refresh_token", { refresh_token: sessao.renovar })); }
+  catch (e) { esquecerSessao(); throw new Error("sem-sessao"); }
+}
+
+async function rpc(funcao, corpo, jaRenovou) {
+  if (!sessao) throw new Error("sem-sessao");
+  let r;
+  try {
+    r = await fetch(SUPABASE + "/rest/v1/rpc/" + funcao, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CHAVE_PUBLICA, Authorization: "Bearer " + sessao.acesso },
+      body: JSON.stringify(corpo || {})
+    });
+  } catch (e) { throw new Error("Sem conexão. Tente de novo quando a internet voltar."); }
+  if (r.status === 401) {
+    if (jaRenovou) { esquecerSessao(); throw new Error("sem-sessao"); }
+    await renovarSessao();
+    return rpc(funcao, corpo, true);
+  }
+  const texto = await r.text();
+  let j = null;
+  try { j = texto ? JSON.parse(texto) : null; } catch (e) {}
+  if (!r.ok) {
+    if (r.status === 404) throw new Error("Os canais ainda não foram instalados no servidor de contas.");
+    throw new Error((j && j.message) || "O servidor recusou (erro " + r.status + ").");
+  }
+  return j;
+}
+
+function mostrar(tela) {
+  $("#entrada").hidden = tela !== "entrada";
+  $("#conta").hidden = tela !== "conta";
+}
+
+function aviso(texto, erro) {
+  const el = $("#aviso");
+  el.textContent = texto || "";
+  el.hidden = !texto;
+  el.classList.toggle("erro", !!erro);
+}
+
+// Trata o erro de uma ação: sessão vencida volta para o login; o resto vira aviso.
+function falhou(e) {
+  if (e && e.message === "sem-sessao") { mostrar("entrada"); $("#erro-entrada").hidden = true; return; }
+  aviso(e && e.message ? e.message : "Algo deu errado.", true);
+}
+
+function copiar(texto, botao) {
+  const ok = () => { const antes = botao.textContent; botao.textContent = "Copiado"; setTimeout(() => { botao.textContent = antes; }, 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(ok, () => aviso("Não consegui copiar. Selecione o texto e copie.", true));
+  } else {
+    const t = document.createElement("textarea");
+    t.value = texto; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { aviso("Não consegui copiar. Selecione o texto e copie.", true); }
+    t.remove();
+  }
+}
+
+function el(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+// Uma linha com rótulo, valor e botões. segredo: mostra pontinhos até clicar em "Mostrar".
+function campo(rotulo, valor, segredo) {
+  const bloco = el("div");
+  bloco.appendChild(el("span", "rot", rotulo));
+  const linha = el("div", "linha");
+  const v = el("div", "valor", segredo ? "•".repeat(20) : valor);
+  linha.appendChild(v);
+  if (segredo) {
+    const ver = el("button", "mini", "Mostrar");
+    ver.type = "button";
+    let aberto = false;
+    ver.addEventListener("click", () => { aberto = !aberto; v.textContent = aberto ? valor : "•".repeat(20); ver.textContent = aberto ? "Ocultar" : "Mostrar"; });
+    linha.appendChild(ver);
+  }
+  const cp = el("button", "mini", "Copiar");
+  cp.type = "button";
+  cp.addEventListener("click", () => copiar(valor, cp));
+  linha.appendChild(cp);
+  bloco.appendChild(linha);
+  return bloco;
+}
+
+async function acao(botao, trabalho) {
+  botao.disabled = true;
+  aviso("");
+  try { await trabalho(); } catch (e) { falhou(e); } finally { botao.disabled = false; }
+}
+
+function cartaoCanal(c) {
+  const cartao = el("section", "cartao");
+  cartao.appendChild(el("h2", "d", c.nome));
+  cartao.appendChild(campo("Servidor (OBS)", "rtmp://" + SERVIDOR + "/live", false));
+  cartao.appendChild(campo("Chave de transmissão (OBS)", c.chave || "", true));
+  cartao.appendChild(campo("Código para outras pessoas entrarem no app", c.codigo || "", false));
+  cartao.appendChild(campo("Endereço SRT (opcional, vai inteiro no campo Servidor, com a chave vazia)",
+    "srt://" + SERVIDOR + ":8890?streamid=publish:live/" + (c.chave || ""), true));
+
+  const acoes = el("div", "acoes");
+  const botoes = [
+    ["Mudar o nome", false, async (b) => {
+      const novo = prompt("Nome do canal:", c.nome);
+      if (novo === null || !novo.trim()) return;
+      await acao(b, async () => { await rpc("renomear_canal", { p_canal: c.id, p_nome: novo.trim().slice(0, 60) }); await recarregar(); });
+    }],
+    ["Trocar a chave", true, async (b) => {
+      if (!confirm("Trocar a chave? A chave antiga para de funcionar: é preciso colar a nova no OBS antes da próxima transmissão.")) return;
+      await acao(b, async () => { await rpc("trocar_chave_canal", { p_canal: c.id }); await recarregar(); aviso("Chave trocada. Cole a nova no OBS."); });
+    }],
+    ["Trocar o código", true, async (b) => {
+      if (!confirm("Trocar o código? Todas as pessoas que entraram com o código saem do canal e precisam do código novo para entrar de novo.")) return;
+      await acao(b, async () => { await rpc("trocar_codigo_canal", { p_canal: c.id }); await recarregar(); aviso("Código trocado."); });
+    }],
+    ["Apagar o canal", true, async (b) => {
+      if (!confirm("Apagar o canal \"" + c.nome + "\"? Quem entrou com o código perde o acesso e o OBS para de conseguir transmitir para ele. Não dá para desfazer.")) return;
+      await acao(b, async () => { await rpc("apagar_canal", { p_canal: c.id }); await recarregar(); });
+    }]
+  ];
+  for (const [texto, perigo, fn] of botoes) {
+    const b = el("button", "mini" + (perigo ? " perigo" : ""), texto);
+    b.type = "button";
+    b.addEventListener("click", () => fn(b));
+    acoes.appendChild(b);
+  }
+  cartao.appendChild(acoes);
+  return cartao;
+}
+
+function desenhar() {
+  const area = $("#canais");
+  area.replaceChildren();
+  const meus = canais.filter((c) => c.dono);
+  if (!meus.length) { aviso("Você ainda não tem nenhum canal. Crie o primeiro acima."); return; }
+  for (const c of meus) area.appendChild(cartaoCanal(c));
+}
+
+async function recarregar() {
+  canais = (await rpc("meus_canais")) || [];
+  desenhar();
+}
+
+async function abrirConta() {
+  mostrar("conta");
+  $("#quem").textContent = sessao && sessao.email ? sessao.email : "";
+  aviso("Carregando…");
+  try { await recarregar(); aviso(""); desenhar(); } catch (e) { falhou(e); }
+}
+
+$("#form-entrada").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const botao = $("#botao-entrar"), erro = $("#erro-entrada");
+  botao.disabled = true; erro.hidden = true;
+  try {
+    guardarSessao(await autenticacao("/token?grant_type=password", { email: $("#email").value.trim(), password: $("#senha").value }));
+    $("#senha").value = "";
+    await abrirConta();
+  } catch (e) { erro.textContent = e.message; erro.hidden = false; }
+  finally { botao.disabled = false; }
+});
+
+$("#form-criar").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const nome = $("#nome").value.trim();
+  if (!nome) return;
+  await acao($("#botao-criar"), async () => { await rpc("criar_canal", { p_nome: nome.slice(0, 60) }); $("#nome").value = ""; await recarregar(); });
+});
+
+$("#sair").addEventListener("click", () => { esquecerSessao(); canais = []; $("#canais").replaceChildren(); aviso(""); mostrar("entrada"); });
+
+sessao = lerSessao();
+if (sessao && sessao.renovar) abrirConta(); else mostrar("entrada");
+</script>
+</body>
+</html>
