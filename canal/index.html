@@ -61,6 +61,10 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
         <label class="rot" for="senha">Senha</label>
         <input id="senha" type="password" autocomplete="current-password" required>
       </div>
+      <label id="bloco-aceite" class="peq-cinza" hidden style="display:none;gap:10px;align-items:flex-start;margin-top:18px">
+        <input id="aceite" type="checkbox" style="width:20px;min-height:20px;flex:none">
+        <span>Aceito os <a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> e li a <a href="../privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+      </label>
       <div class="acoes"><button class="btn" id="botao-entrar" type="submit">Entrar</button></div>
       <p id="erro-entrada" class="msg erro" role="alert" hidden></p>
       <p id="ok-entrada" class="msg" role="status" hidden></p>
@@ -204,6 +208,9 @@ function trocarModo(novo) {
   $("#titulo-entrada").textContent = t[0];
   $("#botao-entrar").textContent = t[1];
   $("#bloco-senha").hidden = novo === "esqueci";
+  $("#bloco-aceite").hidden = novo !== "criar";
+  $("#bloco-aceite").style.display = novo === "criar" ? "flex" : "none";
+  $("#aceite").checked = false;
   $("#senha").required = novo !== "esqueci";
   $("#senha").autocomplete = novo === "criar" ? "new-password" : "current-password";
   if (novo === "criar") $("#senha").minLength = 8; else $("#senha").removeAttribute("minlength");
@@ -356,7 +363,8 @@ $("#form-entrada").addEventListener("submit", async (ev) => {
       await autenticacao("/recover?redirect_to=" + VOLTA, { email });
       dizer("Se existir uma conta com este e-mail, enviamos um link para criar a senha nova.");
     } else if (modo === "criar") {
-      const j = await autenticacao("/signup?redirect_to=" + VOLTA, { email, password });
+      if (!$("#aceite").checked) throw new Error("Para criar a conta, marque que aceita os Termos de uso.");
+      const j = await autenticacao("/signup?redirect_to=" + VOLTA, { email, password, data: { termos_versao: "2026-11-28" } });
       if (j.access_token) { guardarSessao(j); $("#senha").value = ""; await abrirConta(); }
       else if (j.user && Array.isArray(j.user.identities) && !j.user.identities.length || Array.isArray(j.identities) && !j.identities.length) {
         throw new Error("Já existe uma conta com este e-mail. Entre, ou use \"Esqueci minha senha\".");
