@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Canal de transmissão | Camera Sync</title>
-<meta name="description" content="Crie o canal de áudio da sua transmissão e copie o servidor e a chave para o OBS.">
+<title>Minha conta | Camera Sync</title>
+<meta name="description" content="Crie sua conta, crie o canal de áudio da transmissão e copie o servidor e a chave para o OBS.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../img/icone.png">
@@ -45,24 +45,41 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
 </div></nav>
 <main>
 <header class="topo"><div class="w">
-  <h1 class="d">Canal de transmissão.</h1>
+  <h1 class="d">Sua conta e seu canal.</h1>
   <p class="lead">Crie o canal aqui, no computador, e cole o servidor e a chave no OBS. O iPhone só entra no canal, não precisa criar nada.</p>
 </div></header>
 
 <div class="w painel">
 
   <section id="entrada" class="cartao" hidden>
-    <h2 class="d">Entre na sua conta</h2>
+    <h2 class="d" id="titulo-entrada">Entre na sua conta</h2>
     <p class="peq-cinza">É a mesma conta do app Camera Sync.</p>
     <form id="form-entrada" autocomplete="on">
       <label class="rot" for="email">E-mail</label>
       <input id="email" type="email" autocomplete="username" required>
-      <label class="rot" for="senha">Senha</label>
-      <input id="senha" type="password" autocomplete="current-password" required>
+      <div id="bloco-senha">
+        <label class="rot" for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required>
+      </div>
       <div class="acoes"><button class="btn" id="botao-entrar" type="submit">Entrar</button></div>
       <p id="erro-entrada" class="msg erro" role="alert" hidden></p>
+      <p id="ok-entrada" class="msg" role="status" hidden></p>
     </form>
-    <p class="peq-cinza">Ainda não tem conta, ou esqueceu a senha? Faça isso no app Camera Sync (tela de entrada) e volte aqui.</p>
+    <div class="acoes">
+      <button class="mini" type="button" data-modo="entrar" hidden>Já tenho conta</button>
+      <button class="mini" type="button" data-modo="criar">Criar conta</button>
+      <button class="mini" type="button" data-modo="esqueci">Esqueci minha senha</button>
+    </div>
+  </section>
+
+  <section id="nova-senha" class="cartao" hidden>
+    <h2 class="d">Escolha a senha nova</h2>
+    <form id="form-senha">
+      <label class="rot" for="senha-nova">Senha nova (pelo menos 8 caracteres)</label>
+      <input id="senha-nova" type="password" autocomplete="new-password" minlength="8" required>
+      <div class="acoes"><button class="btn" id="botao-senha" type="submit">Salvar senha</button></div>
+      <p id="erro-senha" class="msg erro" role="alert" hidden></p>
+    </form>
   </section>
 
   <section id="conta" hidden>
@@ -123,6 +140,10 @@ function traduzir(j) {
   const t = String((j && (j.msg || j.message || j.error_description || j.error)) || "");
   if (/invalid login credentials/i.test(t)) return "E-mail ou senha incorretos.";
   if (/email not confirmed/i.test(t)) return "Confirme o e-mail pelo link que enviamos e tente de novo.";
+  if (/already registered|already been registered|user already exists/i.test(t)) return "Já existe uma conta com este e-mail. Entre, ou use \"Esqueci minha senha\".";
+  if (/password.*(at least|weak|short|characters)/i.test(t)) return "Senha muito curta ou fraca. Use pelo menos 8 caracteres.";
+  if (/different from the old password|same password/i.test(t)) return "Escolha uma senha diferente da anterior.";
+  if (/signups? not allowed|signup.*disabled/i.test(t)) return "Cadastro fechado no momento.";
   if (/rate limit|too many/i.test(t)) return "Muitas tentativas. Espere um pouco e tente de novo.";
   return t || "Não foi possível completar. Tente de novo.";
 }
@@ -172,7 +193,25 @@ async function rpc(funcao, corpo, jaRenovou) {
 function mostrar(tela) {
   $("#entrada").hidden = tela !== "entrada";
   $("#conta").hidden = tela !== "conta";
+  $("#nova-senha").hidden = tela !== "senha";
 }
+
+// O mesmo formulário serve para entrar, criar conta e pedir a senha nova.
+let modo = "entrar";
+function trocarModo(novo) {
+  modo = novo;
+  const t = { entrar: ["Entre na sua conta", "Entrar"], criar: ["Crie sua conta", "Criar conta"], esqueci: ["Recuperar a senha", "Enviar e-mail"] }[novo];
+  $("#titulo-entrada").textContent = t[0];
+  $("#botao-entrar").textContent = t[1];
+  $("#bloco-senha").hidden = novo === "esqueci";
+  $("#senha").required = novo !== "esqueci";
+  $("#senha").autocomplete = novo === "criar" ? "new-password" : "current-password";
+  if (novo === "criar") $("#senha").minLength = 8; else $("#senha").removeAttribute("minlength");
+  document.querySelectorAll("[data-modo]").forEach((b) => { b.hidden = b.dataset.modo === novo; });
+  $("#erro-entrada").hidden = true; $("#ok-entrada").hidden = true;
+}
+// Endereço desta página: é para onde os links dos e-mails voltam (precisa estar nas Redirect URLs do Supabase).
+const VOLTA = encodeURIComponent(location.origin + location.pathname);
 
 function aviso(texto, erro) {
   const el = $("#aviso");
@@ -290,16 +329,55 @@ async function abrirConta() {
   mostrar("conta");
   $("#quem").textContent = sessao && sessao.email ? sessao.email : "";
   aviso("Carregando…");
+  if (!sessao.email) {
+    try {
+      const r = await fetch(SUPABASE + "/auth/v1/user", { headers: { apikey: CHAVE_PUBLICA, Authorization: "Bearer " + sessao.acesso } });
+      if (r.ok) { sessao.email = (await r.json()).email || ""; localStorage.setItem("cs.sessao", JSON.stringify(sessao)); $("#quem").textContent = sessao.email; }
+    } catch (e) {}
+  }
   try { await recarregar(); aviso(""); desenhar(); } catch (e) { falhou(e); }
 }
 
 $("#form-entrada").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const botao = $("#botao-entrar"), erro = $("#erro-entrada");
+  const botao = $("#botao-entrar"), erro = $("#erro-entrada"), ok = $("#ok-entrada");
+  const email = $("#email").value.trim(), password = $("#senha").value;
+  botao.disabled = true; erro.hidden = true; ok.hidden = true;
+  const dizer = (t) => { ok.textContent = t; ok.hidden = false; };
+  try {
+    if (modo === "esqueci") {
+      await autenticacao("/recover?redirect_to=" + VOLTA, { email });
+      dizer("Se existir uma conta com este e-mail, enviamos um link para criar a senha nova.");
+    } else if (modo === "criar") {
+      const j = await autenticacao("/signup?redirect_to=" + VOLTA, { email, password });
+      if (j.access_token) { guardarSessao(j); $("#senha").value = ""; await abrirConta(); }
+      else if (j.user && Array.isArray(j.user.identities) && !j.user.identities.length || Array.isArray(j.identities) && !j.identities.length) {
+        throw new Error("Já existe uma conta com este e-mail. Entre, ou use \"Esqueci minha senha\".");
+      } else { $("#senha").value = ""; trocarModo("entrar"); dizer("Conta criada. Confirme pelo link que enviamos ao seu e-mail e depois entre."); }
+    } else {
+      guardarSessao(await autenticacao("/token?grant_type=password", { email, password }));
+      $("#senha").value = "";
+      await abrirConta();
+    }
+  } catch (e) { erro.textContent = e.message; erro.hidden = false; }
+  finally { botao.disabled = false; }
+});
+
+document.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => trocarModo(b.dataset.modo)));
+
+$("#form-senha").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const botao = $("#botao-senha"), erro = $("#erro-senha");
   botao.disabled = true; erro.hidden = true;
   try {
-    guardarSessao(await autenticacao("/token?grant_type=password", { email: $("#email").value.trim(), password: $("#senha").value }));
-    $("#senha").value = "";
+    const r = await fetch(SUPABASE + "/auth/v1/user", {
+      method: "PUT", headers: { "Content-Type": "application/json", apikey: CHAVE_PUBLICA, Authorization: "Bearer " + sessao.acesso },
+      body: JSON.stringify({ password: $("#senha-nova").value })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(traduzir(j));
+    sessao.email = j.email || sessao.email;
+    $("#senha-nova").value = "";
     await abrirConta();
   } catch (e) { erro.textContent = e.message; erro.hidden = false; }
   finally { botao.disabled = false; }
@@ -312,10 +390,22 @@ $("#form-criar").addEventListener("submit", async (ev) => {
   await acao($("#botao-criar"), async () => { await rpc("criar_canal", { p_nome: nome.slice(0, 60) }); $("#nome").value = ""; await recarregar(); });
 });
 
-$("#sair").addEventListener("click", () => { esquecerSessao(); canais = []; $("#canais").replaceChildren(); aviso(""); mostrar("entrada"); });
+$("#sair").addEventListener("click", () => { esquecerSessao(); canais = []; $("#canais").replaceChildren(); aviso(""); trocarModo("entrar"); mostrar("entrada"); });
 
-sessao = lerSessao();
-if (sessao && sessao.renovar) abrirConta(); else mostrar("entrada");
+// Volta de um link de e-mail (confirmação ou senha nova): os dados vêm depois do # no endereço.
+const volta = new URLSearchParams(location.hash.slice(1));
+if (volta.get("access_token") || volta.get("error_description")) history.replaceState(null, "", location.pathname + location.search);
+
+if (volta.get("access_token")) {
+  guardarSessao({ access_token: volta.get("access_token"), refresh_token: volta.get("refresh_token") });
+  if (volta.get("type") === "recovery") mostrar("senha");
+  else abrirConta();
+} else {
+  sessao = lerSessao();
+  if (location.hash === "#criar") trocarModo("criar");
+  if (sessao && sessao.renovar) abrirConta(); else mostrar("entrada");
+  if (volta.get("error_description")) { $("#erro-entrada").textContent = "O link do e-mail não vale mais. Peça outro."; $("#erro-entrada").hidden = false; }
+}
 </script>
 </body>
 </html>

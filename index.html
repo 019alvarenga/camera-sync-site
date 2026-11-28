@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camera Sync | Câmera para iPhone com o áudio da live</title>
-<meta name="description" content="Camera Sync é uma câmera manual para iPhone que recebe o som da mesa pelo Wi-Fi e sincroniza com o seu vídeo. Para quem grava eventos e transmissões ao vivo.">
+<meta name="description" content="Camera Sync é uma câmera manual para iPhone que recebe o som da live pela internet e sincroniza com o seu vídeo. Para quem grava eventos e transmissões ao vivo.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Camera Sync">
 <meta property="og:description" content="O vídeo do iPhone com o áudio da live, sincronizado pelo app.">
@@ -69,6 +69,7 @@ a{color:inherit}
 .nav .l{font-size:14px;color:#c7c7cc;text-decoration:none}
 .nav .l:hover{color:#fff}
 @media(max-width:780px){.nav .l{display:none}}
+@media(max-width:440px){.nav [data-appstore]{display:none}}
 
 /* moldura do iPhone */
 .fone{--pw:300px;width:var(--pw);flex:none;padding:calc(var(--pw)*.032);border-radius:calc(var(--pw)*.172);background:linear-gradient(150deg,#5c5c62 0%,#1d1d20 22%,#0c0c0e 55%,#3a3a3f 100%);box-shadow:0 60px 110px -40px #000}
@@ -206,14 +207,6 @@ a{color:inherit}
 .inclui li{padding-block:15px;border-top:1px solid var(--linha)}
 @media(max-width:820px){.plano-in{grid-template-columns:1fr}}
 
-/* download */
-.baixar .lead{margin-top:20px}
-.so{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:clamp(32px,4vw,52px);background:var(--linha);border:1px solid var(--linha);border-radius:clamp(22px,3vw,32px);overflow:hidden}
-.so>div{display:grid;justify-items:start;gap:8px;padding:clamp(24px,3.4vw,44px);background:var(--preto)}
-.so p{color:var(--cinza);margin-bottom:14px}
-.baixar .peq{margin-top:18px}
-@media(max-width:640px){.so{grid-template-columns:1fr}}
-
 /* dúvidas */
 .faq-grade{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gut);align-items:start}
 .faq details{border-top:1px solid var(--linha)}
@@ -253,8 +246,8 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
   <a class="l" href="#camera">Câmera</a>
   <a class="l" href="#como">Como funciona</a>
   <a class="l" href="#planos">Assinatura</a>
-  <a class="l" href="#download">Download</a>
   <a class="btn sec mini" data-appstore aria-disabled="true">Em breve na App Store</a>
+  <a class="btn sec mini" data-conta href="canal/">Entrar</a>
 </div></nav>
 
 <main>
@@ -263,7 +256,7 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
   <h1 class="d t1"><span class="pista">O vídeo do iPhone.</span> <span class="pista a">O áudio da live.</span></h1>
   <div class="hero-baixo">
     <div>
-      <p class="lead">Camera Sync é uma câmera manual para iPhone que recebe o som da mesa pelo Wi-Fi e sincroniza com o seu vídeo. Você grava, para e já pode publicar.</p>
+      <p class="lead">Camera Sync é uma câmera manual para iPhone que recebe o som da live pela internet e sincroniza com o seu vídeo. Você grava, para e já pode publicar.</p>
       <div class="acoes">
         <a class="btn pri" href="#sincronia">Ver a sincronia</a>
         <a class="btn sec" data-appstore aria-disabled="true">Em breve na App Store</a>
@@ -285,7 +278,7 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
     <div class="sinc-topo">
       <div class="legendas">
         <div class="leg on"><h2 class="d t2">O iPhone grava o som do lugar.</h2><p class="lead">Com eco e barulho. Esse som não vai para o vídeo final. Ele serve de referência.</p></div>
-        <div class="leg"><h2 class="d t2">O som da mesa chega pelo Wi-Fi.</h2><p class="lead">O Camera Sync Link, no computador da transmissão, envia o áudio limpo da live. O iPhone guarda o horário de cada trecho.</p></div>
+        <div class="leg"><h2 class="d t2">O som da mesa chega pela internet.</h2><p class="lead">O OBS, no computador da transmissão, envia o áudio da live para o servidor do Camera Sync. O app baixa só o trecho do seu vídeo.</p></div>
         <div class="leg"><h2 class="d t2">O app encaixa um no outro.</h2><p class="lead">Ele compara os dois sons e alinha com precisão de milissegundos. Você não bate palma nem arrasta nada na linha do tempo.</p></div>
         <div class="leg"><h2 class="d t2">O áudio limpo entra no vídeo.</h2><p class="lead">O som do microfone sai e o da mesa fica no lugar. Corte o começo e o fim, salve na galeria ou envie para o Instagram.</p></div>
       </div>
@@ -295,7 +288,7 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
       <div class="rot"><i></i><span class="antes">Som do vídeo, gravado pelo microfone do iPhone</span><span class="depois">Vídeo do iPhone com o áudio da live</span></div>
       <canvas id="ondas" role="img" aria-label="Animação: a onda do áudio da live desliza até coincidir com a onda do som gravado pelo iPhone e depois ocupa o lugar dela."></canvas>
       <div class="pe-pistas">
-        <div class="rot live"><i></i>Áudio da live, recebido pelo Wi-Fi</div>
+        <div class="rot live"><i></i>Áudio da live, baixado da nuvem</div>
         <div class="estado" id="estado"><i></i>Sincronizado</div>
       </div>
     </div>
@@ -320,12 +313,12 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
       <img class="on" src="img/5-camera-audio-live.jpg" alt="">
       <img src="img/3-ajustes-video.jpg" alt="" loading="lazy">
       <img src="img/1-ajustes-lut.jpg" alt="" loading="lazy">
-      <img src="img/6-rede-local.jpg" alt="" loading="lazy">
+      <img src="img/5-camera-audio-live.jpg" alt="" loading="lazy">
     </div></div></div>
     <div class="vit-txt">
       <article data-i="0">
         <h3 class="d t3">O áudio da live sempre à vista.</h3>
-        <p>Uma cápsula na câmera fica verde enquanto o som da transmissão está chegando. Ao lado ficam o medidor do microfone do iPhone e o histograma da exposição.</p>
+        <p>Uma cápsula na câmera fica verde enquanto a transmissão está no ar e amarela enquanto o app sincroniza. Ao lado ficam o medidor do microfone do iPhone e o histograma da exposição.</p>
         <div class="fone"><div class="tela"><img src="img/5-camera-audio-live.jpg" alt="Câmera com a cápsula Áudio da live em verde" loading="lazy"></div></div>
       </article>
       <article data-i="1">
@@ -339,9 +332,9 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
         <div class="fone"><div class="tela"><img src="img/1-ajustes-lut.jpg" alt="Ajustes de LUT: ver na tela com a LUT e gravar com a LUT" loading="lazy"></div></div>
       </article>
       <article data-i="3">
-        <h3 class="d t3">O áudio fica dentro do Wi-Fi do evento.</h3>
-        <p>Nada passa pela internet. O som sai do computador da transmissão e vai direto para o iPhone, mesmo onde o sinal de celular é ruim.</p>
-        <div class="fone"><div class="tela"><img src="img/6-rede-local.jpg" alt="Ajustes de áudio da rede local, com o endereço do computador e o aviso Recebendo áudio" loading="lazy"></div></div>
+        <h3 class="d t3">Cada um na sua internet.</h3>
+        <p>O iPhone e o computador não precisam estar na mesma rede. Vale Wi-Fi ou 4G, e outros fotógrafos entram no canal com um código de 8 letras.</p>
+        <div class="fone"><div class="tela"><img src="img/5-camera-audio-live.jpg" alt="Câmera do Camera Sync com a cápsula do áudio da live" loading="lazy"></div></div>
       </article>
     </div>
   </div>
@@ -360,26 +353,26 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
 
 <section class="bloco como" id="como"><div class="w">
   <h2 class="d t2">Você configura uma vez.</h2>
-  <p class="lead" style="margin-top:20px">Quem opera a transmissão deixa o computador enviando o áudio. Quem grava só conecta o iPhone.</p>
+  <p class="lead" style="margin-top:20px">Quem opera a transmissão liga o OBS ao canal. Quem grava só escolhe o canal no iPhone.</p>
 
-  <div class="caminho" role="img" aria-label="Caminho do áudio: da mesa de som, OBS ou vMix para o Camera Sync Link no computador e, pelo Wi-Fi do local, para o iPhone.">
-    <div class="no"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 6v28M20 6v28M30 6v28"/><rect x="6.5" y="22" width="7" height="5" rx="1.5" fill="#1c1c1e"/><rect x="16.5" y="10" width="7" height="5" rx="1.5" fill="#1c1c1e"/><rect x="26.5" y="18" width="7" height="5" rx="1.5" fill="#1c1c1e"/></svg><div><b>Mesa de som, OBS ou vMix</b><span>o som que vai para a live</span></div></div>
-    <div class="fio" data-rotulo="áudio"></div>
-    <div class="no"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="8" width="26" height="18" rx="2.5"/><path d="M3 31h34"/></svg><div><b>Camera Sync Link</b><span>no computador da transmissão</span></div></div>
-    <div class="fio" data-rotulo="Wi-Fi do local"></div>
-    <div class="no"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="4" width="18" height="32" rx="4.5"/><path d="M17.5 8.5h5"/></svg><div><b>iPhone com Camera Sync</b><span>grava vídeo e áudio juntos</span></div></div>
+  <div class="caminho" role="img" aria-label="Caminho do áudio: do OBS no computador para o servidor do Camera Sync e, pela internet, para o iPhone.">
+    <div class="no"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="8" width="26" height="18" rx="2.5"/><path d="M3 31h34"/></svg><div><b>OBS no computador</b><span>o som que vai para a live</span></div></div>
+    <div class="fio" data-rotulo="internet"></div>
+    <div class="no"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 30h17a7 7 0 0 0 1-13.9A10 10 0 0 0 11 17a6.5 6.5 0 0 0 1 13z"/></svg><div><b>Nuvem do Camera Sync</b><span>guarda o áudio por 48 horas</span></div></div>
+    <div class="fio" data-rotulo="internet"></div>
+    <div class="no"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="4" width="18" height="32" rx="4.5"/><path d="M17.5 8.5h5"/></svg><div><b>iPhone com Camera Sync</b><span>baixa o trecho e sincroniza</span></div></div>
   </div>
 
   <div class="como-grade">
     <div>
       <ol class="passos">
-        <li><h3 class="d t3">Instale o Camera Sync Link no computador da transmissão.</h3><p>É gratuito, para Mac e Windows. Escolha de onde vem o áudio (OBS, vMix ou mesa de som) e ele mostra um endereço na tela.</p></li>
-        <li><h3 class="d t3">Conecte o iPhone no mesmo Wi-Fi.</h3><p>No Camera Sync, abra Ajustes e depois Áudio da rede local. Digite o endereço e toque em Conectar. A cápsula verde na câmera confirma que o som está chegando.</p></li>
-        <li><h3 class="d t3">Grave como sempre.</h3><p>Deixe o microfone do iPhone ligado, mesmo baixo. Quando você para de gravar, o app alinha o vídeo com o áudio da live.</p></li>
+        <li><h3 class="d t3">Crie sua conta e um canal.</h3><p>Aqui no site, no botão Entrar. O canal mostra o servidor e a chave de transmissão.</p></li>
+        <li><h3 class="d t3">Cole os dois no OBS.</h3><p>Em Configurações, Transmissão, escolha o serviço Personalizado e comece a transmitir.</p></li>
+        <li><h3 class="d t3">Escolha o canal no iPhone e grave.</h3><p>Toque na cápsula de áudio da câmera. Deixe o microfone ligado, mesmo baixo. Quando você para de gravar, o app alinha o vídeo com o áudio da live.</p></li>
       </ol>
-      <a class="mais" href="manual/">Ler o manual completo, com OBS e vMix</a>
+      <a class="mais" href="manual/">Ler o manual completo</a>
     </div>
-    <img class="janela" src="img/camera-sync-link-mac.jpg" alt="Janela do Camera Sync Link no Mac: estado No ar, origem do áudio, endereço para digitar no iPhone e nível do som" width="1092" height="1113" loading="lazy">
+    <img class="janela" src="img/obs-1-configuracoes.jpg" alt="Janela principal do OBS com o botão Configurações destacado" width="1372" height="800" loading="lazy">
   </div>
 </div></section>
 
@@ -394,28 +387,18 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
     <li>Sincronização automática com o áudio da live</li>
     <li>LUTs, Apple Log e ProRes</li>
     <li>Corte e envio para o Instagram</li>
-    <li>Camera Sync Link para Mac e Windows, sem custo</li>
+    <li>Áudio pela nuvem, com canais para a sua equipe</li>
   </ul>
-</div></section>
-
-<section class="bloco baixar" id="download"><div class="w">
-  <h2 class="d t2">Camera Sync Link</h2>
-  <p class="lead">Programa gratuito que envia o áudio da sua live (OBS, vMix ou mesa de som) para o Camera Sync pelo Wi-Fi. Instale no computador da transmissão.</p>
-  <div class="so">
-    <div><h3 class="d t3">Mac</h3><p>macOS 14 ou mais novo, Apple Silicon ou Intel</p><a class="btn pri" href="https://github.com/019alvarenga/camera-sync-site/releases/latest/download/Camera-Sync-Link-Mac.zip">Baixar para Mac</a></div>
-    <div><h3 class="d t3">Windows</h3><p>Windows 10 ou 11 de 64 bits</p><a class="btn pri" href="https://github.com/019alvarenga/camera-sync-site/releases/latest/download/Camera-Sync-Link-Windows.zip">Baixar para Windows</a></div>
-  </div>
-  <p class="peq">O Camera Sync Link usa o FFmpeg, licenciado sob a LGPL.</p>
 </div></section>
 
 <section class="bloco faq" id="duvidas"><div class="w faq-grade">
   <h2 class="d t2">Dúvidas</h2>
   <div>
-    <details><summary>Preciso de internet?</summary><p>Para entrar na conta e assinar, sim. Gravar e sincronizar funcionam dentro da rede Wi-Fi do evento.</p></details>
+    <details><summary>Preciso de internet?</summary><p>Sim. O computador usa a internet para enviar o áudio e o iPhone para baixar o trecho e sincronizar. Dá para gravar sem internet e sincronizar depois, dentro de 48 horas.</p></details>
     <details><summary>Funciona em qualquer iPhone?</summary><p>No iPhone 11 ou mais novo, com iOS 17 ou superior. O Apple Log depende do modelo e está disponível do iPhone 15 Pro em diante.</p></details>
     <details><summary>Preciso deixar o microfone do iPhone ligado?</summary><p>Sim, mesmo que baixo. É o som do ambiente que o app usa para achar o ponto exato de encaixe.</p></details>
-    <details><summary>O áudio não alinhou. E agora?</summary><p>Confira se o Camera Sync Link estava enviando áudio durante a gravação e se o microfone do iPhone captou o som do local. Depois toque em Sincronizar no vídeo. Se continuar, fale com o suporte.</p></details>
-    <details><summary>Meus vídeos vão para algum servidor?</summary><p>Não. Vídeos, fotos e áudio ficam no seu iPhone. Guardamos só o necessário para a sua conta e a assinatura.</p></details>
+    <details><summary>O áudio não alinhou. E agora?</summary><p>Confira se o OBS estava transmitindo para o canal durante a gravação e se o microfone do iPhone captou o som do local. Depois toque em Sincronizar no vídeo. Se continuar, fale com o suporte.</p></details>
+    <details><summary>Meus vídeos vão para algum servidor?</summary><p>Seus vídeos e fotos ficam no seu iPhone. Só o áudio que o OBS transmite para o canal passa pelo nosso servidor, e é apagado em 48 horas.</p></details>
   </div>
 </div></section>
 
@@ -423,6 +406,7 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
 
 <footer><div class="w">
   <nav class="pe-links" aria-label="Páginas de apoio">
+    <a href="canal/">Minha conta</a>
     <a href="manual/">Manual</a>
     <a href="suporte/">Suporte</a>
     <a href="privacidade/">Privacidade</a>
@@ -438,6 +422,7 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
   const APP_STORE_URL='https://apps.apple.com/br/app/camera-sync/id6834286506';
 
   const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+  try{ if(localStorage.getItem('cs.sessao')) $$('[data-conta]').forEach(a=>a.textContent='Minha conta') }catch(e){}
   const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
   const suave=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
