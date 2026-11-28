@@ -325,6 +325,11 @@ function desenhar() {
 async function recarregar() {
   canais = (await rpc("meus_canais")) || [];
   desenhar();
+  // sem teste nem assinatura em dia, o servidor recusa a transmissão: avisa aqui
+  try {
+    const a = await rpc("status_acesso", {});
+    if (a && a.liberado === false) aviso("Seu período grátis terminou ou a assinatura venceu: o canal não aceita transmissão. Assine no app, entrando com esta mesma conta.", true);
+  } catch (e) { /* o aviso é só informativo */ }
 }
 
 async function abrirConta() {
@@ -337,7 +342,7 @@ async function abrirConta() {
       if (r.ok) { sessao.email = (await r.json()).email || ""; localStorage.setItem("cs.sessao", JSON.stringify(sessao)); $("#quem").textContent = sessao.email; }
     } catch (e) {}
   }
-  try { await recarregar(); aviso(""); desenhar(); } catch (e) { falhou(e); }
+  try { aviso(""); await recarregar(); } catch (e) { falhou(e); }
 }
 
 $("#form-entrada").addEventListener("submit", async (ev) => {
