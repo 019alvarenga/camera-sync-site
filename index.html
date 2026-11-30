@@ -74,7 +74,7 @@ a{color:inherit}
 /* moldura do iPhone */
 .fone{--pw:300px;width:var(--pw);flex:none;padding:calc(var(--pw)*.032);border-radius:calc(var(--pw)*.172);background:linear-gradient(150deg,#5c5c62 0%,#1d1d20 22%,#0c0c0e 55%,#3a3a3f 100%);box-shadow:0 60px 110px -40px #000}
 .fone .tela{position:relative;aspect-ratio:1206/2622;border-radius:calc(var(--pw)*.142);overflow:hidden;background:#000;box-shadow:0 0 0 calc(var(--pw)*.012) #000}
-.fone .tela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fone .tela img,.fone .tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 /* abertura */
 .hero{position:relative;padding-top:clamp(104px,15vh,160px);overflow:clip}
@@ -86,7 +86,7 @@ a{color:inherit}
 .hero .peq{margin-top:20px;max-width:30em}
 .palco{position:relative;display:flex;justify-content:center;perspective:1600px}
 .palco::before{content:"";position:absolute;left:50%;top:38%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,199,41,.13),transparent);pointer-events:none}
-.hero .fone{--pw:clamp(250px,27vw,370px);position:relative;transform-origin:50% 35%;transform:translateY(calc(var(--hp,0)*-60px)) rotateX(calc((1 - var(--hp,0))*12deg)) rotateY(calc((1 - var(--hp,0))*-18deg)) rotateZ(calc((1 - var(--hp,0))*4deg));will-change:transform}
+.hero .fone{--pw:clamp(250px,24vw,320px);position:relative;transform-origin:50% 35%;transform:translateY(calc(var(--hp,0)*-60px)) rotateX(calc((1 - var(--hp,0))*12deg)) rotateY(calc((1 - var(--hp,0))*-18deg)) rotateZ(calc((1 - var(--hp,0))*4deg));will-change:transform}
 @keyframes encaixar{from{transform:translateX(1.15em);opacity:.3}to{transform:none;opacity:1}}
 @keyframes subir{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
 .pista.a{animation:encaixar 1.2s .35s var(--ease) both}
@@ -264,7 +264,7 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
       <p class="peq">Para iPhone 11 ou mais novo, com iOS 17. Baixe grátis e teste 7 dias, sem cartão.</p>
     </div>
     <div class="palco">
-      <div class="fone"><div class="tela"><img src="img/5-camera-audio-live.jpg" alt="Tela da câmera do Camera Sync: painel com ISO, obturador, balanço de branco e foco, e a cápsula verde Áudio da live" width="900" height="1957"></div></div>
+      <div class="fone"><div class="tela"><video id="abertura" src="midia/abertura.mp4" poster="img/tela-camera.jpg" width="660" height="1426" autoplay muted loop playsinline preload="auto" aria-label="Camera Sync gravando um culto: controles manuais e o aviso Recebendo áudio da live"></video></div></div>
     </div>
   </div>
 </div></header>
@@ -310,31 +310,31 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
 
   <div class="vitrine">
     <div class="vit-fone" aria-hidden="true"><div class="fone"><div class="tela">
-      <img class="on" src="img/5-camera-audio-live.jpg" alt="">
-      <img src="img/3-ajustes-video.jpg" alt="" loading="lazy">
-      <img src="img/1-ajustes-lut.jpg" alt="" loading="lazy">
-      <img src="img/5-camera-audio-live.jpg" alt="" loading="lazy">
+      <img class="on" src="img/tela-camera.jpg" alt="">
+      <img src="img/tela-ajustes.jpg" alt="" loading="lazy">
+      <img src="img/tela-lut.jpg" alt="" loading="lazy">
+      <img src="img/tela-canal.jpg" alt="" loading="lazy">
     </div></div></div>
     <div class="vit-txt">
       <article data-i="0">
         <h3 class="d t3">O áudio da live sempre à vista.</h3>
-        <p>Uma cápsula na câmera fica verde enquanto a transmissão está no ar e amarela enquanto o app sincroniza. Ao lado ficam o medidor do microfone do iPhone e o histograma da exposição.</p>
-        <div class="fone"><div class="tela"><img src="img/5-camera-audio-live.jpg" alt="Câmera com a cápsula Áudio da live em verde" loading="lazy"></div></div>
+        <p>Uma cápsula na câmera fica verde enquanto o áudio da live está chegando. Embaixo fica o medidor do microfone do iPhone.</p>
+        <div class="fone"><div class="tela"><img src="img/tela-camera.jpg" alt="Câmera gravando com o aviso Recebendo áudio da live" loading="lazy"></div></div>
       </article>
       <article data-i="1">
         <h3 class="d t3">Do 720p ao 4K, do H.264 ao ProRes.</h3>
         <p>Escolha resolução, quadros por segundo e taxa de gravação. O app mostra qual ajuste é recomendado para lives.</p>
-        <div class="fone"><div class="tela"><img src="img/3-ajustes-video.jpg" alt="Ajustes de vídeo: resolução, quadros por segundo, formato e taxa de gravação" loading="lazy"></div></div>
+        <div class="fone"><div class="tela"><img src="img/tela-ajustes.jpg" alt="Ajustes de vídeo: resolução, quadros por segundo, formato e taxa de gravação" loading="lazy"></div></div>
       </article>
       <article data-i="2">
         <h3 class="d t3">Sua cor, na tela e no arquivo.</h3>
         <p>Importe LUTs no formato .cube. Veja a imagem com a LUT enquanto grava e decida se ela entra no vídeo ou se o arquivo fica original.</p>
-        <div class="fone"><div class="tela"><img src="img/1-ajustes-lut.jpg" alt="Ajustes de LUT: ver na tela com a LUT e gravar com a LUT" loading="lazy"></div></div>
+        <div class="fone"><div class="tela"><img src="img/tela-lut.jpg" alt="Câmera com o painel de LUT aberto: ver na tela ou gravar com a LUT" loading="lazy"></div></div>
       </article>
       <article data-i="3">
         <h3 class="d t3">Cada um na sua internet.</h3>
         <p>O iPhone e o computador não precisam estar na mesma rede. Vale Wi-Fi ou 4G, e outros fotógrafos entram no canal com um código de 8 letras.</p>
-        <div class="fone"><div class="tela"><img src="img/5-camera-audio-live.jpg" alt="Câmera do Camera Sync com a cápsula do áudio da live" loading="lazy"></div></div>
+        <div class="fone"><div class="tela"><img src="img/tela-canal.jpg" alt="Primeiros passos no app: ligar a transmissão ao canal" loading="lazy"></div></div>
       </article>
     </div>
   </div>
@@ -433,6 +433,10 @@ footer .peq{margin-top:22px;max-width:44em;line-height:1.6}
     a.textContent='Baixar na App Store'; if(img) a.prepend(img);
     a.classList.remove('sec'); a.classList.add('pri');
   });
+
+  /* vídeo da abertura: parado para quem pede menos movimento */
+  const ab=$('#abertura');
+  if(calmo){ab.removeAttribute('autoplay'); ab.pause()} else ab.play().catch(()=>{});
 
   /* frase: uma palavra por vez */
   const fr=$('#frase');
