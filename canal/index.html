@@ -340,42 +340,63 @@ async function baixarTrecho(canalId, de, ate, nome, estado) {
 
 function blocoAudio(c) {
   const bloco = el("div");
-  bloco.appendChild(el("span", "rot", "Baixar o áudio da transmissão"));
-  bloco.appendChild(el("p", "peq-cinza", "Para quem grava também com outra câmera: baixe o áudio da live aqui, coloque no DaVinci Resolve (ou Premiere) junto com o vídeo da câmera e sincronize pela forma de onda. O áudio fica guardado por 24 horas."));
-  const botao = el("button", "mini", "Ver transmissões");
-  botao.type = "button";
+  bloco.appendChild(el("span", "rot", "Áudios transmitidos"));
+  bloco.appendChild(el("p", "peq-cinza", "Clique para baixar o áudio de uma transmissão, se quiser guardar ou usar em outro lugar. Ficam disponíveis por 24 horas."));
   const lista = el("div");
-  const estado = el("p", "peq-cinza");
-  botao.addEventListener("click", () => acao(botao, async () => {
-    lista.replaceChildren(); estado.textContent = "";
-    const r = await pedirApi("/v1/canais/" + c.id + "/estado");
-    if (!r.ok) throw new Error(await lerErroApi(r));
-    const j = await r.json();
-    const sessoes = (j.sessoes || []).filter((x) => x.fim_ms > x.inicio_ms).sort((a, b) => b.inicio_ms - a.inicio_ms);
-    if (!sessoes.length) { estado.textContent = "Nenhuma transmissão guardada. O áudio some 24 horas depois do fim da live."; return; }
-    for (const x of sessoes) {
-      const partes = Math.ceil((x.fim_ms - x.inicio_ms) / MAX_PARTE_MS);
-      for (let i = 0; i < partes; i++) {
-        const de = x.inicio_ms + i * MAX_PARTE_MS, ate = Math.min(x.fim_ms, de + MAX_PARTE_MS);
-        const linha = el("div", "linha");
-        linha.style.marginTop = "10px";
-        const rotulo = quando(de) + " até " + quando(ate) + " · " + duracao(ate - de) + (partes > 1 ? " · parte " + (i + 1) + " de " + partes : "") + (x.ao_vivo && i === partes - 1 ? " · no ar agora" : "");
-        linha.appendChild(el("div", "valor", rotulo));
-        const b = el("button", "mini", "Baixar");
-        b.type = "button";
-        b.addEventListener("click", () => acao(b, async () => {
-          try { await baixarTrecho(c.id, de, ate, nomeArquivo(de, partes > 1 ? i + 1 : 0), estado); }
-          catch (e) { estado.textContent = ""; throw e; }
-        }));
-        linha.appendChild(b);
-        lista.appendChild(linha);
+  const estado = el("p", "peq-cinza", "Carregando…");
+  const recarregar = el("button", "mini", "Atualizar lista");
+  recarregar.type = "button";
+  async function carregar() {
+    lista.replaceChildren();
+    estado.classList.remove("erro");
+    estado.textContent = "Carregando…";
+    recarregar.disabled = true;
+    try {
+      const r = await pedirApi("/v1/canais/" + c.id + "/estado");
+      if (!r.ok) throw new Error(await lerErroApi(r));
+      const j = await r.json();
+      const sessoes = (j.sessoes || []).filter((x) => x.fim_ms > x.inicio_ms).sort((a, b) => b.inicio_ms - a.inicio_ms);
+      estado.textContent = sessoes.length ? "" : "Nenhuma transmissão guardada. O áudio some 24 horas depois do fim da live.";
+      for (const x of sessoes) {
+        const partes = Math.ceil((x.fim_ms - x.inicio_ms) / MAX_PARTE_MS);
+        for (let i = 0; i < partes; i++) {
+          const de = x.inicio_ms + i * MAX_PARTE_MS, ate = Math.min(x.fim_ms, de + MAX_PARTE_MS);
+          const linha = el("div", "linha");
+          linha.style.marginTop = "10px";
+          const rotulo = quando(de) + " até " + quando(ate) + " · " + duracao(ate - de) + (partes > 1 ? " · parte " + (i + 1) + " de " + partes : "") + (x.ao_vivo && i === partes - 1 ? " · no ar agora" : "");
+          linha.appendChild(el("div", "valor", rotulo));
+          const b = el("button", "mini", "Baixar");
+          b.type = "button";
+          b.addEventListener("click", async () => {
+            b.disabled = true;
+            estado.classList.remove("erro");
+            try { await baixarTrecho(c.id, de, ate, nomeArquivo(de, partes > 1 ? i + 1 : 0), estado); }
+            catch (e) { estado.classList.add("erro"); estado.textContent = mensagemApi(e); }
+            finally { b.disabled = false; }
+          });
+          linha.appendChild(b);
+          lista.appendChild(linha);
+        }
       }
-    }
-  }));
-  bloco.appendChild(botao);
+    } catch (e) {
+      estado.classList.add("erro");
+      estado.textContent = mensagemApi(e);
+    } finally { recarregar.disabled = false; }
+  }
+  recarregar.addEventListener("click", carregar);
   bloco.appendChild(lista);
   bloco.appendChild(estado);
+  const acoes = el("div", "acoes"); acoes.style.marginTop = "10px"; acoes.appendChild(recarregar);
+  bloco.appendChild(acoes);
+  carregar();
   return bloco;
+}
+
+// "Failed to fetch" e parecidos (sem rede, servidor fora do ar) viram uma frase que dá para entender.
+function mensagemApi(e) {
+  const m = e && e.message ? e.message : "";
+  if (!m || /fetch|network|load failed/i.test(m)) return "Não consegui falar com o servidor de áudio agora. Tente de novo em instantes.";
+  return m;
 }
 
 function cartaoCanal(c) {
