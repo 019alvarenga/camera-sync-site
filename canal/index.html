@@ -280,6 +280,104 @@ async function acao(botao, trabalho) {
   try { await trabalho(); } catch (e) { falhou(e); } finally { botao.disabled = false; }
 }
 
+
+// ---- Baixar o áudio da transmissão (para editar no DaVinci, Premiere etc.) ----
+const MAX_PARTE_MS = 4 * 3600 * 1000;   // o servidor entrega até 4 h por arquivo
+const ORIGEM_API = "https://" + SERVIDOR;
+
+function doisDig(n) { return String(n).padStart(2, "0"); }
+function quando(ms) { const d = new Date(ms); return doisDig(d.getDate()) + "/" + doisDig(d.getMonth() + 1) + " " + doisDig(d.getHours()) + ":" + doisDig(d.getMinutes()); }
+function duracao(ms) { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + " h " + doisDig(m % 60) + " min" : m + " min"; }
+function nomeArquivo(ms, parte) {
+  const d = new Date(ms);
+  return "camerasync-" + d.getFullYear() + "-" + doisDig(d.getMonth() + 1) + "-" + doisDig(d.getDate()) + "-" + doisDig(d.getHours()) + doisDig(d.getMinutes()) + (parte ? "-parte" + parte : "") + ".wav";
+}
+
+async function pedirApi(caminho) {
+  const chamar = () => fetch(ORIGEM_API + caminho, { headers: { Authorization: "Bearer " + sessao.acesso } });
+  let r = await chamar();
+  if ((r.status === 401 || r.status === 403) && sessao && sessao.renovar) { await renovarSessao(); r = await chamar(); }
+  return r;
+}
+
+async function lerErroApi(r) {
+  try { const j = await r.json(); if (j && j.erro) return j.erro; } catch (e) {}
+  return "O servidor respondeu com erro " + r.status + ".";
+}
+
+// Baixa [de, ate] em WAV. Em Chrome/Edge grava direto no disco (aguenta arquivos grandes); nos outros navegadores usa a memória.
+async function baixarTrecho(canalId, de, ate, nome, estado) {
+  let arquivo = null;
+  if (window.showSaveFilePicker) {
+    try { arquivo = await window.showSaveFilePicker({ suggestedName: nome, types: [{ description: "Áudio WAV", accept: { "audio/wav": [".wav"] } }] }); }
+    catch (e) { if (e && e.name === "AbortError") return false; arquivo = null; }
+  }
+  estado.textContent = "Pedindo o áudio ao servidor…";
+  const r = await pedirApi("/v1/canais/" + canalId + "/audio?de=" + de + "&ate=" + ate);
+  if (!r.ok) throw new Error(await lerErroApi(r));
+  const total = Number(r.headers.get("Content-Length")) || 0;
+  const mb = (n) => (n / 1048576).toFixed(0) + " MB";
+  const leitor = r.body.getReader();
+  let feitos = 0;
+  const mostrar = () => { estado.textContent = "Baixando… " + mb(feitos) + (total ? " de " + mb(total) : ""); };
+  if (arquivo) {
+    const saida = await arquivo.createWritable();
+    try {
+      for (;;) { const { done, value } = await leitor.read(); if (done) break; await saida.write(value); feitos += value.length; mostrar(); }
+      await saida.close();
+    } catch (e) { try { await saida.abort(); } catch (x) {} throw e; }
+  } else {
+    if (total > 1.5 * 1024 * 1024 * 1024) throw new Error("Este arquivo é grande demais para este navegador. Use o Chrome ou o Edge, ou baixe em partes menores.");
+    const pedacos = [];
+    for (;;) { const { done, value } = await leitor.read(); if (done) break; pedacos.push(value); feitos += value.length; mostrar(); }
+    const url = URL.createObjectURL(new Blob(pedacos, { type: "audio/wav" }));
+    const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  estado.textContent = "Pronto: " + nome + " (" + mb(feitos) + ")";
+  return true;
+}
+
+function blocoAudio(c) {
+  const bloco = el("div");
+  bloco.appendChild(el("span", "rot", "Baixar o áudio da transmissão"));
+  bloco.appendChild(el("p", "peq-cinza", "Para quem grava também com outra câmera: baixe o áudio da live aqui, coloque no DaVinci Resolve (ou Premiere) junto com o vídeo da câmera e sincronize pela forma de onda. O áudio fica guardado por 24 horas."));
+  const botao = el("button", "mini", "Ver transmissões");
+  botao.type = "button";
+  const lista = el("div");
+  const estado = el("p", "peq-cinza");
+  botao.addEventListener("click", () => acao(botao, async () => {
+    lista.replaceChildren(); estado.textContent = "";
+    const r = await pedirApi("/v1/canais/" + c.id + "/estado");
+    if (!r.ok) throw new Error(await lerErroApi(r));
+    const j = await r.json();
+    const sessoes = (j.sessoes || []).filter((x) => x.fim_ms > x.inicio_ms).sort((a, b) => b.inicio_ms - a.inicio_ms);
+    if (!sessoes.length) { estado.textContent = "Nenhuma transmissão guardada. O áudio some 24 horas depois do fim da live."; return; }
+    for (const x of sessoes) {
+      const partes = Math.ceil((x.fim_ms - x.inicio_ms) / MAX_PARTE_MS);
+      for (let i = 0; i < partes; i++) {
+        const de = x.inicio_ms + i * MAX_PARTE_MS, ate = Math.min(x.fim_ms, de + MAX_PARTE_MS);
+        const linha = el("div", "linha");
+        linha.style.marginTop = "10px";
+        const rotulo = quando(de) + " até " + quando(ate) + " · " + duracao(ate - de) + (partes > 1 ? " · parte " + (i + 1) + " de " + partes : "") + (x.ao_vivo && i === partes - 1 ? " · no ar agora" : "");
+        linha.appendChild(el("div", "valor", rotulo));
+        const b = el("button", "mini", "Baixar");
+        b.type = "button";
+        b.addEventListener("click", () => acao(b, async () => {
+          try { await baixarTrecho(c.id, de, ate, nomeArquivo(de, partes > 1 ? i + 1 : 0), estado); }
+          catch (e) { estado.textContent = ""; throw e; }
+        }));
+        linha.appendChild(b);
+        lista.appendChild(linha);
+      }
+    }
+  }));
+  bloco.appendChild(botao);
+  bloco.appendChild(lista);
+  bloco.appendChild(estado);
+  return bloco;
+}
+
 function cartaoCanal(c) {
   const cartao = el("section", "cartao");
   cartao.appendChild(el("h2", "d", c.nome));
@@ -288,6 +386,8 @@ function cartaoCanal(c) {
   cartao.appendChild(campo("Código para outras pessoas entrarem no app", c.codigo || "", false));
   cartao.appendChild(campo("Endereço SRT (opcional, vai inteiro no campo Servidor, com a chave vazia)",
     "srt://" + SERVIDOR + ":8890?streamid=publish:live/" + (c.chave || ""), true));
+
+  cartao.appendChild(blocoAudio(c));
 
   const acoes = el("div", "acoes");
   const botoes = [
