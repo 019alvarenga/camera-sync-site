@@ -305,36 +305,18 @@ async function lerErroApi(r) {
   return "O servidor respondeu com erro " + r.status + ".";
 }
 
-// Baixa [de, ate] em WAV. Em Chrome/Edge grava direto no disco (aguenta arquivos grandes); nos outros navegadores usa a memória.
+// Baixa [de, ate] em WAV. O servidor dá um link temporário e o próprio navegador baixa o arquivo (vai direto para o
+// disco, em qualquer navegador e de qualquer tamanho, e aparece na lista de downloads).
 async function baixarTrecho(canalId, de, ate, nome, estado) {
-  let arquivo = null;
-  if (window.showSaveFilePicker) {
-    try { arquivo = await window.showSaveFilePicker({ suggestedName: nome, types: [{ description: "Áudio WAV", accept: { "audio/wav": [".wav"] } }] }); }
-    catch (e) { if (e && e.name === "AbortError") return false; arquivo = null; }
-  }
-  estado.textContent = "Pedindo o áudio ao servidor…";
-  const r = await pedirApi("/v1/canais/" + canalId + "/audio?de=" + de + "&ate=" + ate);
+  estado.textContent = "Preparando o download…";
+  const r = await pedirApi("/v1/canais/" + canalId + "/link?de=" + de + "&ate=" + ate + "&nome=" + encodeURIComponent(nome));
   if (!r.ok) throw new Error(await lerErroApi(r));
-  const total = Number(r.headers.get("Content-Length")) || 0;
-  const mb = (n) => (n / 1048576).toFixed(0) + " MB";
-  const leitor = r.body.getReader();
-  let feitos = 0;
-  const mostrar = () => { estado.textContent = "Baixando… " + mb(feitos) + (total ? " de " + mb(total) : ""); };
-  if (arquivo) {
-    const saida = await arquivo.createWritable();
-    try {
-      for (;;) { const { done, value } = await leitor.read(); if (done) break; await saida.write(value); feitos += value.length; mostrar(); }
-      await saida.close();
-    } catch (e) { try { await saida.abort(); } catch (x) {} throw e; }
-  } else {
-    if (total > 1.5 * 1024 * 1024 * 1024) throw new Error("Este arquivo é grande demais para este navegador. Use o Chrome ou o Edge, ou baixe em partes menores.");
-    const pedacos = [];
-    for (;;) { const { done, value } = await leitor.read(); if (done) break; pedacos.push(value); feitos += value.length; mostrar(); }
-    const url = URL.createObjectURL(new Blob(pedacos, { type: "audio/wav" }));
-    const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  }
-  estado.textContent = "Pronto: " + nome + " (" + mb(feitos) + ")";
+  const j = await r.json();
+  const a = document.createElement("a");
+  a.href = ORIGEM_API + j.url;
+  a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  estado.textContent = "Download iniciado: " + nome + ". Acompanhe na lista de downloads do navegador.";
   return true;
 }
 
