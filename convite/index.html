@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convite para um canal | Camera Sync</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../img/icone.png">
+<link rel="stylesheet" href="../apoio.css">
+</head>
+<body>
+<main><header class="topo"><div class="w">
+  <h1 class="d">Você foi convidado para um canal.</h1>
+  <p class="lead" id="texto">Abra no iPhone que tem o Camera Sync instalado.</p>
+  <p><a class="btn" id="abrir" href="#">Abrir no Camera Sync</a></p>
+  <p class="lead">Se não abrir, instale o Camera Sync e, no app, vá em Ajustes, Áudio pela nuvem, Entrar num canal com código: <b id="codigo"></b></p>
+</div></header></main>
+<script>
+"use strict";
+const c = (new URLSearchParams(location.search).get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+if (c.length === 8) {
+  document.getElementById("codigo").textContent = c;
+  document.getElementById("abrir").href = "camerasync://convite?c=" + c;
+} else {
+  document.getElementById("texto").textContent = "Este link está incompleto. Peça o convite de novo.";
+  document.getElementById("abrir").hidden = true;
+}
+</script>
+</body>
+</html>

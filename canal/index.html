@@ -387,6 +387,8 @@ function cartaoCanal(c) {
   cartao.appendChild(campo("Servidor (URL do RTMP)", "rtmp://" + SERVIDOR + "/live", false));
   cartao.appendChild(campo("Chave de transmissão", c.chave || "", true));
   cartao.appendChild(campo("Código para outras pessoas entrarem no app", c.codigo || "", false));
+  const convite = new URL("../convite/?c=" + encodeURIComponent(c.codigo || ""), location.origin + location.pathname).href;
+  cartao.appendChild(campo("Link de convite (quem tocar entra no canal pelo app)", convite, false));
   cartao.appendChild(campo("Endereço SRT (opcional, vai inteiro no campo Servidor, com a chave vazia)",
     "srt://" + SERVIDOR + ":8890?streamid=publish:live/" + (c.chave || ""), true));
 
