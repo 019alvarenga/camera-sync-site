@@ -33,6 +33,18 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
 .passos{margin-top:28px;color:#d1d1d6;padding-left:1.3em;display:grid;gap:8px}
 .passos code{font:500 .92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--grafite);padding:2px 7px;border-radius:6px}
 .peq-cinza{font-size:14px;color:var(--cinza);margin-top:10px}
+.sessao{border:1px solid var(--linha);border-radius:14px;padding:14px;margin-top:12px}
+.sessao .cab{font:500 15px var(--fonte);color:#fff}
+.sessao .rapidos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.faixa{position:relative;height:40px;margin-top:14px}
+.faixa .trilho{position:absolute;left:0;right:0;top:18px;height:4px;border-radius:2px;background:var(--linha)}
+.faixa .escolhido{position:absolute;top:18px;height:4px;border-radius:2px;background:#ffb340}
+.faixa input[type=range]{position:absolute;left:0;top:0;width:100%;height:40px;min-height:0;margin:0;padding:0;border:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.faixa input[type=range]::-webkit-slider-runnable-track{background:none;height:40px}
+.faixa input[type=range]::-moz-range-track{background:none}
+.faixa input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;margin-top:7px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:grab}
+.faixa input[type=range]::-moz-range-thumb{pointer-events:auto;width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:grab}
+.resumo-faixa{font:500 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#fff;margin-top:6px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -320,10 +332,94 @@ async function baixarTrecho(canalId, de, ate, nome, estado) {
   return true;
 }
 
+// Trecho maior que 4 h: vira partes (o servidor entrega até 4 h por arquivo), uma depois da outra.
+async function baixarFaixa(canalId, de, ate, estado) {
+  const partes = Math.ceil((ate - de) / MAX_PARTE_MS);
+  for (let i = 0; i < partes; i++) {
+    const d = de + i * MAX_PARTE_MS, a = Math.min(ate, d + MAX_PARTE_MS);
+    await baixarTrecho(canalId, d, a, nomeArquivo(d, partes > 1 ? i + 1 : 0), estado);
+    if (i < partes - 1) await new Promise((ok) => setTimeout(ok, 1500));
+  }
+  if (partes > 1) estado.textContent = "Download iniciado em " + partes + " partes (até 4 h cada). Acompanhe na lista de downloads do navegador.";
+}
+
+const BYTES_POR_SEG = 48000 * 2 * 2;   // WAV 48 kHz, 16 bits, estéreo
+function tamanho(ms) {
+  const mb = ms / 1000 * BYTES_POR_SEG / 1e6;
+  return mb >= 1000 ? (mb / 1000).toFixed(1).replace(".", ",") + " GB" : Math.max(1, Math.round(mb)) + " MB";
+}
+function relogio(ms) { const d = new Date(ms); return doisDig(d.getHours()) + ":" + doisDig(d.getMinutes()) + ":" + doisDig(d.getSeconds()); }
+function minutoSeg(seg) { const m = Math.floor(seg / 60), s = Math.round(seg % 60); return m + ":" + doisDig(s); }
+
+// Uma transmissão: atalhos (últimos 10 min, meia hora, uma hora, tudo) e um seletor de duas alças para escolher o trecho.
+function blocoSessao(c, x, estado) {
+  const caixa = el("div", "sessao");
+  const total = x.fim_ms - x.inicio_ms;
+  caixa.appendChild(el("div", "cab", quando(x.inicio_ms) + " até " + quando(x.fim_ms) + " · " + duracao(total) + (x.ao_vivo ? " · no ar agora" : "")));
+
+  async function baixar(de, ate, botao) {
+    botao.disabled = true;
+    estado.classList.remove("erro");
+    try { await baixarFaixa(c.id, Math.round(de), Math.round(ate), estado); }
+    catch (e) { estado.classList.add("erro"); estado.textContent = mensagemApi(e); }
+    finally { botao.disabled = false; }
+  }
+
+  const rapidos = el("div", "rapidos");
+  const atalhos = [["Últimos 10 min", 10], ["Última meia hora", 30], ["Última hora", 60]];
+  for (const [texto, min] of atalhos) {
+    if (total <= min * 60000) continue; // a live inteira é menor: "Tudo" já resolve
+    const b = el("button", "mini", texto); b.type = "button";
+    b.title = tamanho(min * 60000);
+    b.addEventListener("click", () => baixar(x.fim_ms - min * 60000, x.fim_ms, b));
+    rapidos.appendChild(b);
+  }
+  const tudo = el("button", "mini", "Tudo (" + tamanho(total) + ")"); tudo.type = "button";
+  tudo.addEventListener("click", () => baixar(x.inicio_ms, x.fim_ms, tudo));
+  rapidos.appendChild(tudo);
+  const abrir = el("button", "mini", "Escolher trecho…"); abrir.type = "button";
+  rapidos.appendChild(abrir);
+  caixa.appendChild(rapidos);
+
+  // seletor com duas alças (início e fim), em segundos desde o começo da live
+  const seletor = el("div"); seletor.hidden = true;
+  const faixa = el("div", "faixa");
+  const trilho = el("div", "trilho"), escolhido = el("div", "escolhido");
+  const seg = Math.max(1, Math.floor(total / 1000));
+  const passo = seg > 1800 ? 10 : 1;
+  const ini = document.createElement("input"), fim = document.createElement("input");
+  for (const r of [ini, fim]) { r.type = "range"; r.min = 0; r.max = seg; r.step = passo; }
+  ini.value = 0; fim.value = seg;
+  ini.setAttribute("aria-label", "Início do trecho"); fim.setAttribute("aria-label", "Fim do trecho");
+  faixa.append(trilho, escolhido, ini, fim);
+  const resumo = el("div", "resumo-faixa");
+  const baixarSel = el("button", "mini", "Baixar este trecho"); baixarSel.type = "button";
+  const linhaB = el("div", "rapidos"); linhaB.appendChild(baixarSel);
+  seletor.append(faixa, resumo, linhaB);
+  caixa.appendChild(seletor);
+
+  function atualizar(mexeu) {
+    let a = Number(ini.value), b = Number(fim.value);
+    if (a > b - passo) { if (mexeu === ini) { a = Math.max(0, b - passo); ini.value = a; } else { b = Math.min(seg, a + passo); fim.value = b; } }
+    escolhido.style.left = (a / seg * 100) + "%";
+    escolhido.style.width = ((b - a) / seg * 100) + "%";
+    resumo.textContent = "Do minuto " + minutoSeg(a) + " ao " + minutoSeg(b) + "  (" + relogio(x.inicio_ms + a * 1000) + " a " + relogio(x.inicio_ms + b * 1000) + ") · "
+      + duracao((b - a) * 1000) + " · ≈ " + tamanho((b - a) * 1000);
+  }
+  ini.addEventListener("input", () => atualizar(ini));
+  fim.addEventListener("input", () => atualizar(fim));
+  // a alça que ficou por cima recebe o toque: quando as duas encostam no fim, a de início precisa ficar acessível
+  ini.addEventListener("pointerdown", () => { ini.style.zIndex = 2; fim.style.zIndex = 1; });
+  fim.addEventListener("pointerdown", () => { fim.style.zIndex = 2; ini.style.zIndex = 1; });
+  abrir.addEventListener("click", () => { seletor.hidden = !seletor.hidden; abrir.textContent = seletor.hidden ? "Escolher trecho…" : "Fechar seletor"; atualizar(); });
+  baixarSel.addEventListener("click", () => baixar(x.inicio_ms + Number(ini.value) * 1000, x.inicio_ms + Number(fim.value) * 1000, baixarSel));
+  return caixa;
+}
+
 function blocoAudio(c) {
   const bloco = el("div");
   bloco.appendChild(el("span", "rot", "Áudios transmitidos"));
-  bloco.appendChild(el("p", "peq-cinza", "Clique para baixar o áudio de uma transmissão, se quiser guardar ou usar em outro lugar. Ficam disponíveis por 24 horas."));
+  bloco.appendChild(el("p", "peq-cinza", "Baixe a transmissão inteira, os últimos minutos ou escolha o trecho. Os áudios ficam disponíveis por 24 horas."));
   const lista = el("div");
   const estado = el("p", "peq-cinza", "Carregando…");
   const recarregar = el("button", "mini", "Atualizar lista");
@@ -339,27 +435,7 @@ function blocoAudio(c) {
       const j = await r.json();
       const sessoes = (j.sessoes || []).filter((x) => x.fim_ms > x.inicio_ms).sort((a, b) => b.inicio_ms - a.inicio_ms);
       estado.textContent = sessoes.length ? "" : "Nenhuma transmissão guardada. O áudio some 24 horas depois do fim da live.";
-      for (const x of sessoes) {
-        const partes = Math.ceil((x.fim_ms - x.inicio_ms) / MAX_PARTE_MS);
-        for (let i = 0; i < partes; i++) {
-          const de = x.inicio_ms + i * MAX_PARTE_MS, ate = Math.min(x.fim_ms, de + MAX_PARTE_MS);
-          const linha = el("div", "linha");
-          linha.style.marginTop = "10px";
-          const rotulo = quando(de) + " até " + quando(ate) + " · " + duracao(ate - de) + (partes > 1 ? " · parte " + (i + 1) + " de " + partes : "") + (x.ao_vivo && i === partes - 1 ? " · no ar agora" : "");
-          linha.appendChild(el("div", "valor", rotulo));
-          const b = el("button", "mini", "Baixar");
-          b.type = "button";
-          b.addEventListener("click", async () => {
-            b.disabled = true;
-            estado.classList.remove("erro");
-            try { await baixarTrecho(c.id, de, ate, nomeArquivo(de, partes > 1 ? i + 1 : 0), estado); }
-            catch (e) { estado.classList.add("erro"); estado.textContent = mensagemApi(e); }
-            finally { b.disabled = false; }
-          });
-          linha.appendChild(b);
-          lista.appendChild(linha);
-        }
-      }
+      for (const x of sessoes) lista.appendChild(blocoSessao(c, x, estado));
     } catch (e) {
       estado.classList.add("erro");
       estado.textContent = mensagemApi(e);
